@@ -1,14 +1,202 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MARS Base.API</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d18">
+<title>MARS AI Market Analyst</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #080d18;
+  --panel: #111a2b;
+  --border: #243149;
+  --muted: #91a0b8;
+  --text: #edf3ff;
+  --accent: #8ba8ff;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: radial-gradient(ellipse at top, #172443 0%, var(--bg) 55%);
+  color: var(--text);
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  min-height: 100vh;
+}
+main { max-width: 1050px; margin: auto; padding: 38px 22px 60px; }
+header { display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; }
+.brand { display:flex; align-items:center; gap:12px; }
+.logo {
+  width:42px; height:42px; display:grid; place-items:center;
+  border-radius:13px; background:#263c70; color:#c9d7ff;
+  font-weight:800; letter-spacing:-1px;
+}
+h1 { font-size:21px; margin:0; letter-spacing:-.5px; }
+.subtitle { color:var(--muted); font-size:13px; margin-top:5px; }
+.status { color:#9de4bd; font-size:12px; }
+.hero { margin:55px 0 30px; }
+.eyebrow { color:var(--accent); text-transform:uppercase; letter-spacing:2px; font-size:11px; font-weight:700; }
+.hero h2 { font-size:clamp(30px,5vw,48px); line-height:1.1; letter-spacing:-1.8px; margin:13px 0; }
+.hero p { color:var(--muted); max-width:600px; line-height:1.7; margin:0; }
+.section-head { display:flex; justify-content:space-between; align-items:center; gap:12px; margin:34px 0 15px; }
+.section-head h3 { margin:0; font-size:16px; }
+button {
+  background:#263c70; border:1px solid #405b98; color:white;
+  border-radius:9px; padding:10px 15px; cursor:pointer; font-weight:600;
+}
+button:disabled { opacity:.5; cursor:wait; }
+.grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.card {
+  background:linear-gradient(145deg,#141f34,#101827);
+  border:1px solid var(--border); border-radius:16px; padding:23px;
+}
+.coin { display:flex; align-items:center; gap:11px; }
+.coin-icon {
+  width:38px; height:38px; display:grid; place-items:center;
+  border-radius:50%; background:#26344d; font-weight:800;
+}
+.coin-name { font-weight:700; }
+.symbol { color:var(--muted); font-size:12px; margin-top:3px; }
+.price { font-size:clamp(27px,4vw,36px); font-weight:750; letter-spacing:-1px; margin:25px 0 8px; }
+.change { font-size:13px; font-weight:650; }
+.positive { color:#72d6a0; }
+.negative { color:#ff858d; }
+.muted { color:var(--muted); }
+.panel {
+  background:var(--panel); border:1px solid var(--border);
+  border-radius:16px; padding:23px; margin-top:16px;
+}
+.panel h3 { margin:0 0 10px; font-size:16px; }
+.panel p { color:var(--muted); line-height:1.7; margin:0; font-size:14px; }
+.footer { margin-top:35px; border-top:1px solid var(--border); padding-top:18px; color:var(--muted); font-size:12px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.error { color:#ff858d; font-size:13px; margin-top:12px; }
+@media(max-width:600px) {
+  main { padding:25px 16px 40px; }
+  .grid { grid-template-columns:1fr; }
+  .hero { margin-top:42px; }
+}
+</style>
 </head>
 <body>
-  <h1>MARS Base.API</h1>
-  <p>Paid crypto price API on Base Mainnet.</p>
-  <p>Endpoint: <code>/api/prices</code></p>
-  <p>Payment: 0.005 USDC per request.</p>
+<main>
+  <header>
+    <div class="brand">
+      <div class="logo">M</div>
+      <div>
+        <h1>MARS AI Market Analyst</h1>
+        <div class="subtitle">Crypto market intelligence dashboard</div>
+      </div>
+    </div>
+    <div class="status">● Market data connection</div>
+  </header>
+
+  <section class="hero">
+    <div class="eyebrow">Market overview</div>
+    <h2>Understand the market.<br>See beyond the numbers.</h2>
+    <p>Live market data and rule-based insights for Bitcoin and Ethereum.</p>
+  </section>
+
+  <div class="section-head">
+    <h3>Market prices</h3>
+    <button id="refresh" onclick="loadPrices()">↻ Refresh data</button>
+  </div>
+
+  <section class="grid">
+    <article class="card">
+      <div class="coin">
+        <div class="coin-icon">₿</div>
+        <div><div class="coin-name">Bitcoin</div><div class="symbol">BTC / USD</div></div>
+      </div>
+      <div class="price" id="btc-price">Loading...</div>
+      <div class="change muted" id="btc-change">Waiting for market data</div>
+    </article>
+    <article class="card">
+      <div class="coin">
+        <div class="coin-icon">Ξ</div>
+        <div><div class="coin-name">Ethereum</div><div class="symbol">ETH / USD</div></div>
+      </div>
+      <div class="price" id="eth-price">Loading...</div>
+      <div class="change muted" id="eth-change">Waiting for market data</div>
+    </article>
+  </section>
+
+  <div class="panel">
+    <h3>Market data status</h3>
+    <p id="updated">Connecting to CoinGecko...</p>
+    <div class="error" id="error" role="status"></div>
+  </div>
+
+  <div class="panel">
+    <h3>Market insights</h3>
+    <p id="analysis-status">Live market insights based on BTC and ETH 24-hour price movements.</p>
+  </div>
+
+  <footer class="footer">
+    <span>MARS AI Market Analyst</span>
+    <span>Market data: CoinGecko · USD</span>
+  </footer>
+</main>
+
+<script>
+const money = new Intl.NumberFormat("en-US", {
+  style: "currency", currency: "USD",
+  maximumFractionDigits: 2
+});
+
+function showCoin(id, data) {
+  document.getElementById(id + "-price").textContent = money.format(data.usd);
+  const change = data.usd_24h_change;
+  const el = document.getElementById(id + "-change");
+  el.textContent = `${change >= 0 ? "+" : ""}${change.toFixed(2)}% over 24 hours`;
+  el.className = "change " + (change >= 0 ? "positive" : "negative");
+}
+
+async function loadPrices() {
+  const button = document.getElementById("refresh");
+  const error = document.getElementById("error");
+  button.disabled = true;
+  button.textContent = "Loading...";
+  error.textContent = "";
+
+  try {
+    const response = await fetch("/api/market-data", { cache: "no-store" });
+    if (!response.ok) throw new Error("Market data request failed: HTTP " + response.status);
+
+    const result = await response.json();
+    if (!result.prices?.bitcoin || !result.prices?.ethereum) {
+      throw new Error("Incomplete market data received");
+    }
+
+    showCoin("btc", result.prices.bitcoin);
+    showCoin("eth", result.prices.ethereum);
+
+    const btcChange = result.prices.bitcoin.usd_24h_change;
+    const ethChange = result.prices.ethereum.usd_24h_change;
+
+    const describe = (change) => {
+      if (change > 1) return "positive momentum";
+      if (change < -1) return "negative momentum";
+      return "relatively neutral momentum";
+    };
+
+    document.getElementById("analysis-status").textContent =
+      `Bitcoin shows ${describe(btcChange)} (${btcChange.toFixed(2)}% over 24h). ` +
+      `Ethereum shows ${describe(ethChange)} (${ethChange.toFixed(2)}% over 24h). ` +
+      "These are descriptive market signals, not trading recommendations.";
+
+    document.getElementById("updated").textContent =
+      "Last updated: " + new Date(result.updatedAt).toLocaleString() +
+      " · Source: " + result.provider;
+  } catch (err) {
+    error.textContent = err.message + ". Please try again.";
+    document.getElementById("updated").textContent = "Unable to refresh market data.";
+  } finally {
+    button.disabled = false;
+    button.textContent = "↻ Refresh data";
+  }
+}
+
+loadPrices();
+</script>
 </body>
 </html>
